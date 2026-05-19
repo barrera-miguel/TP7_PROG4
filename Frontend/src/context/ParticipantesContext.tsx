@@ -38,13 +38,23 @@ const getHeaders = () => {
 export const ParticipantesProvider = ({ children }: { children: React.ReactNode }) => {
   const [participantes, dispatch] = useReducer(participantesReducer, []);
   const [participanteSeleccionado, setParticipanteSeleccionado] = useState<Participante | null>(null);
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
 
   useEffect(() => {
     if (!user?.token) return;
     fetch(API_URL, { headers: getHeaders() })
-      .then((res) => res.json())
-      .then((data) => dispatch({ type: "GET_PARTICIPANTES", payload: data }))
+      .then((res) => {
+        if (res.status === 401) {
+          logout();
+          return [];
+        }
+        return res.json();
+      })
+      .then((data) => {
+        if (Array.isArray(data)) {
+          dispatch({ type: "GET_PARTICIPANTES", payload: data });
+        }
+      })
       .catch((err) => console.error(err));
   }, [user]);
 

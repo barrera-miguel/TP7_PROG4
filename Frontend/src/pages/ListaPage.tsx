@@ -1,13 +1,31 @@
-import { useState } from "react";
+import { useRef, useEffect } from "react";
 import { useParticipantes } from "../context/ParticipantesContext";
 import ListaParticipantes from "../Componentes/ListaParticipantes";
 import Filtros from "../Componentes/Filtros";
+import { useFiltros } from "../hooks/useFiltros";
 
 function ListaPage() {
     const { participantes, eliminar } = useParticipantes();
-    const [busqueda, setBusqueda] = useState("");
-    const [filtroModalidad, setFiltroModalidad] = useState("Todas");
-    const [filtroNivel, setFiltroNivel] = useState("Todos");
+    const filtroRef = useRef<HTMLInputElement>(null);
+
+    const {
+        busqueda, setBusqueda,
+        filtroModalidad, setFiltroModalidad,
+        filtroNivel, setFiltroNivel,
+        participantesFiltrados,
+        limpiarFiltros,
+    } = useFiltros(participantes);
+
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.ctrlKey && e.key === "b") {
+                e.preventDefault();
+                filtroRef.current?.focus();
+            }
+        };
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, []);
 
     const eliminarParticipante = (id: number) => {
         if (window.confirm("¿Seguro que querés eliminar este participante?")) {
@@ -15,21 +33,18 @@ function ListaPage() {
         }
     };
 
-    const participantesFiltrados = participantes.filter((p) =>
-        p.nombre.toLowerCase().includes(busqueda.toLowerCase()) &&
-        (filtroModalidad === "Todas" || p.modalidad === filtroModalidad) &&
-        (filtroNivel === "Todos" || p.nivel === filtroNivel)
-    );
-
     return (
         <div>
-            <h1 className="text-2xl font-bold mb-4">Lista de participantes</h1>
-            <p className="text-gray-500 mb-4">Participantes registrados: {participantes.length}</p>
+            <div className="flex justify-between items-center mb-4">
+                <h1 className="text-2xl font-bold">Lista de participantes</h1>
+                <p className="text-gray-500">Participantes registrados: {participantes.length}</p>
+            </div>
             <Filtros
+                ref={filtroRef}
                 busqueda={busqueda} setBusqueda={setBusqueda}
                 filtroModalidad={filtroModalidad} setFiltroModalidad={setFiltroModalidad}
                 filtroNivel={filtroNivel} setFiltroNivel={setFiltroNivel}
-                limpiarFiltros={() => { setBusqueda(""); setFiltroModalidad("Todas"); setFiltroNivel("Todos"); }}
+                limpiarFiltros={limpiarFiltros}
             />
             <ListaParticipantes
                 participantes={participantesFiltrados}

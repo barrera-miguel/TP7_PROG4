@@ -1,3 +1,5 @@
+import { forwardRef } from "react";
+
 type Props = {
   busqueda: string;
   setBusqueda: (valor: string) => void;
@@ -8,7 +10,7 @@ type Props = {
   limpiarFiltros: () => void;
 };
 
-function Filtros({
+const Filtros = forwardRef<HTMLInputElement, Props>(({
   busqueda,
   setBusqueda,
   filtroModalidad,
@@ -16,16 +18,17 @@ function Filtros({
   filtroNivel,
   setFiltroNivel,
   limpiarFiltros,
-}: Props) {
+}, ref) => {
   return (
     <div className="bg-white shadow rounded p-4 mb-6">
       <h2 className="text-xl font-semibold mb-4">
         Filtros de búsqueda
       </h2>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
         <input
+          ref={ref}
           type="text"
           placeholder="Buscar por nombre"
           className="border p-2 rounded"
@@ -66,6 +69,6 @@ function Filtros({
       </div>
     </div>
   );
-}
+});
 
 export default Filtros;

@@ -1,4 +1,5 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext } from "react";
+import { useLocalStorage } from "../hooks/useLocalStorage";
 
 type Rol = "ADMIN" | "CONSULTA";
 
@@ -17,10 +18,9 @@ type AuthContextType = {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-    const [user, setUser] = useState<User | null>(() => {
-        const stored = localStorage.getItem("auth_user");
-        return stored ? JSON.parse(stored) : null;
-    });
+
+    // Custom Hook — reemplaza el manejo manual de localStorage
+    const { storedValue: user, setValue: setUser, removeValue: removeUser } = useLocalStorage<User | null>("auth_user", null);
 
     const login = async (username: string, password: string) => {
         const res = await fetch("http://localhost:8000/login", {
@@ -34,12 +34,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const data = await res.json();
         const userData: User = { username: data.username, rol: data.rol, token: data.token };
         setUser(userData);
-        localStorage.setItem("auth_user", JSON.stringify(userData));
     };
 
     const logout = () => {
-        setUser(null);
-        localStorage.removeItem("auth_user");
+        removeUser();
     };
 
     return (
